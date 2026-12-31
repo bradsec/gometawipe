@@ -1,0 +1,52 @@
+version: "2"
+
+run:
+  modules-download-mode: readonly
+
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - errcheck
+    - gosec
+    - govet
+    - ineffassign
+    - noctx
+    - staticcheck
+    - unused
+  settings:
+    errcheck:
+      exclude-functions: # status messages
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    gosec:
+      excludes:
+        - G104 # errcheck covers unhandled errors
+  exclusions:
+    rules:
+      - linters: [errcheck]
+        path: _test\.go$
+      - linters: [gosec]
+        path: _test\.go$
+      # Lengths are checked before these conversions, or come from small fixed data.
+      - linters: [gosec]
+        text: "G115:"
+        path: ^(aiff|audio|audiotags|cbor|exif|flac|gainmap|heif|icc|jxl|matroska|png|stream|video|wav|webp|web/gen/main)\.go$
+      # The CLI opens the paths it is given.
+      - linters: [gosec]
+        text: "G(304|703):"
+        path: ^cmd/gometawipe/
+      # New folders follow the umask, or copy the source folder's permissions.
+      - linters: [gosec]
+        text: "G301:"
+        path: ^cmd/gometawipe/batch\.go$
+      # Sample images for the public website.
+      - linters: [gosec]
+        text: "G(301|306|703):"
+        path: ^web/gen/main\.go$
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

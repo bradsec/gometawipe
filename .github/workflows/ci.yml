@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", LICENSE]
+  pull_request:
+    paths-ignore: ["**.md", LICENSE]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pushes and pull requests test Linux only. Releases add Windows and ARM. Only manual runs
+        # test macOS, because its machines can take half an hour to become free.
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","ubuntu-24.04-arm","windows-latest","windows-11-arm","macos-latest"]' || github.ref_type == 'tag' && '["ubuntu-latest","ubuntu-24.04-arm","windows-latest","windows-11-arm"]' || '["ubuntu-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # no dependencies to cache
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+        if: matrix.os != 'windows-11-arm'
+      - run: go test ./... # the race detector does not support Windows on ARM
+        if: matrix.os == 'windows-11-arm'
+      - name: Test 32-bit ARM under emulation
+        if: matrix.os == 'ubuntu-latest' && (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') # takes minutes
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy qemu-user qemu-user-binfmt
+          GOARCH=arm GOARM=6 go test -exec qemu-arm ./...
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.work.sum
+            tools/go.sum
+      - run: GOOS=js GOARCH=wasm go vet ./cmd/wasm
+      - run: GOOS=darwin go vet ./... # compiles the macOS code and tests
+      - run: go -C tools tool golangci-lint run --config ../.golangci.yml ../...
+      - run: go -C tools tool govulncheck ../...
+
+  web:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: # has the browsers; keep the version equal to web/test/package-lock.json
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: sh web/build.sh
+      - run: npm ci
+        working-directory: web/test
+      - run: npm test -- --workers=4 --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        working-directory: web/test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-failures-${{ matrix.shard }}
+          path: web/test/test-results/
+          if-no-files-found: ignore

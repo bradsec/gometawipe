@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; img-src 'self' blob:; media-src blob:; style-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Remove photo, video and audio metadata in your browser | GoMetaWipe</title>
+<meta name="description" content="See the location, dates, names, device details and AI credentials (C2PA) hidden in your photos, videos and audio, then download clean copies. Free, private, nothing is uploaded.">
+<link rel="canonical" href="https://bradsec.github.io/gometawipe/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GoMetaWipe">
+<meta property="og:title" content="Your files carry more than you see">
+<meta property="og:description" content="See and remove the location, names, dates and AI labels hidden in your photos, videos and audio. Nothing is uploaded.">
+<meta property="og:url" content="https://bradsec.github.io/gometawipe/">
+<meta property="og:image" content="https://bradsec.github.io/gometawipe/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GoMetaWipe banner above the words: Your files carry more than you see">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101820">
+<link rel="icon" href="icons/favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "GoMetaWipe",
+  "url": "https://bradsec.github.io/gometawipe/",
+  "description": "See and remove metadata in JPEG, PNG, WebP, GIF, SVG, HEIC, AVIF and JPEG XL images, including EXIF, GPS, XMP, IPTC and C2PA Content Credentials. Also cleans MOV, MP4, M4V, WebM and MKV videos, and MP3, M4A, AAC, FLAC, WAV, AIFF and Ogg audio. Runs in the browser without uploading files.",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript and WebAssembly",
+  "isAccessibleForFree": true,
+  "license": "https://github.com/bradsec/gometawipe/blob/main/LICENSE",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/termblock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead"><div class="bar">
+  <a class="mark" href="./"><img src="wordmark.svg" alt="GoMetaWipe" width="516" height="84"></a>
+  <nav aria-label="Site">
+    <a class="wide" href="https://github.com/bradsec/gometawipe" rel="noopener">Source code</a>
+    <button type="button" class="quiet" id="theme">Dark theme</button>
+  </nav>
+</div></header>
+
+<main id="main">
+  <input type="file" id="picker" multiple hidden accept=".jpg,.jpeg,.jpe,.png,.webp,.gif,.svg,.heic,.heif,.avif,.jxl,image/jpeg,image/png,image/webp,image/gif,image/svg+xml,image/heic,image/heif,image/avif,image/jxl,.mov,.mp4,.m4v,.webm,.mkv,video/quicktime,video/mp4,video/x-m4v,video/webm,video/x-matroska,.mp3,.m4a,.m4b,.aac,.aif,.aiff,.aifc,.flac,.wav,.ogg,.oga,.opus,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/aiff,audio/x-aiff,audio/flac,audio/wav,audio/x-wav,audio/ogg">
+
+  <p class="notice" id="problem" role="alert" hidden></p>
+
+  <div id="start">
+    <section class="hero">
+      <div class="pitch">
+        <h1>Your files carry more than you see</h1>
+        <p>See what a photo, video or audio file gives away, then download a clean copy.</p>
+      </div>
+      <div class="drop">
+        <svg class="wiper" viewBox="0 0 64 72" aria-hidden="true">
+          <path class="page" d="M6 3h36l16 16v50H6zM42 3v16h16"/>
+          <path class="data" d="M16 30h18M16 40h28M16 50h18"/>
+          <path class="cover" d="M12 25h40v31H12z"/>
+          <path class="tick" d="m21 41 8 8 15-17"/>
+          <path class="blade" d="M12 22v37"/>
+        </svg>
+        <p class="mouse"><strong>Drop files here</strong><br>or paste them</p>
+        <button type="button" id="drop">Choose files</button>
+        <p>Files stay on this device. Nothing is uploaded.</p>
+        <details>
+          <summary>Supported files</summary>
+          <dl>
+            <dt>Images</dt><dd>JPEG, PNG, WebP, GIF, SVG, HEIC, AVIF, JPEG XL</dd>
+            <dt>Video</dt><dd>MOV, MP4, M4V, WebM, MKV</dd>
+            <dt>Audio</dt><dd>MP3, M4A, AAC, FLAC, WAV, AIFF, Ogg, Opus</dd>
+            <dt>Size</dt><dd>Up to 128 MB, or 2 GB for video, M4A, FLAC, WAV and AIFF</dd>
+          </dl>
+        </details>
+      </div>
+      <section class="exhibit" aria-labelledby="example">
+        <h2 id="example">Example report</h2>
+        <p>What one phone photo held, and what is left after cleaning.</p>
+        <table>
+          <thead><tr><th scope="col">Detail</th><th scope="col">Original</th><th scope="col">Cleaned</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Location</th><td>35.66201°&nbsp;N, 121.25534°&nbsp;W</td><td>Removed</td></tr>
+            <tr><th scope="row">Taken</th><td>2 June 2016, 9:23&nbsp;am</td><td>Removed</td></tr>
+            <tr><th scope="row">Camera</th><td>Apple iPhone 6 Plus</td><td>Removed</td></tr>
+            <tr><th scope="row">Altitude</th><td>13 m</td><td>Removed</td></tr>
+            <tr><th scope="row">Picture</th><td>1200 × 800</td><td>Unchanged</td></tr>
+          </tbody>
+        </table>
+        <div class="actions" role="group" aria-label="Open an example">
+          <button type="button" class="quiet" data-sample="photo.jpg">Open photo</button>
+          <button type="button" class="quiet" data-sample="ai-image.png">Open AI image</button>
+          <button type="button" class="quiet" data-sample="ai-music.wav">Open audio</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="facts" aria-label="What GoMetaWipe does">
+      <div>
+        <h2>Where and when</h2>
+        <p>Photos, videos and recordings can hold the place, the time, the device and its owner's name.</p>
+      </div>
+      <div>
+        <h2>Who edited it</h2>
+        <p>Files can name the author, the artist, the software and folders on their computer.</p>
+      </div>
+      <div>
+        <h2>Signs of AI</h2>
+        <p>Some generators record prompts or C2PA Content Credentials. GoMetaWipe shows what the file says.</p>
+      </div>
+      <div>
+        <h2>Same quality</h2>
+        <p>Cleaning leaves the compressed picture and sound alone. It all happens in your browser, even offline.</p>
+      </div>
+    </section>
+
+    <section class="limits" aria-labelledby="limits">
+      <h2 id="limits">What it cannot remove</h2>
+      <dl>
+        <div><dt>Invisible watermarks</dt><dd>Some files carry hidden watermarks or fingerprints in the picture or sound itself, such as SynthID. GoMetaWipe cannot detect or remove these.</dd></div>
+        <div><dt>What people see or hear</dt><dd>Faces, signs and text stay in the picture. A voice can still identify someone.</dd></div>
+        <div><dt>Trimmed parts</dt><dd>Videos and M4A files can keep parts that were cut in an editor. GoMetaWipe warns you when it can tell.</dd></div>
+        <div><dt>Your identity</dt><dd>A cleaned file is not anonymous. Its name, and where you post it, can still point to you.</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <div id="work" hidden>
+    <div class="toolbar">
+      <h1 id="summary" tabindex="-1"></h1>
+      <div class="actions">
+        <button type="button" class="quiet" id="reset">Start over</button>
+        <button type="button" class="quiet" id="add">Add files</button>
+        <button type="button" id="all" hidden></button>
+      </div>
+    </div>
+    <div class="bench">
+      <ul class="files" id="files" aria-label="Files"></ul>
+      <article id="detail"></article>
+    </div>
+  </div>
+  <p id="status" class="visually-hidden" role="status"></p>
+  <p id="toast" role="status"></p>
+  <noscript><p class="notice">GoMetaWipe needs JavaScript, because it processes your files in your browser instead of on a server.</p></noscript>
+</main>
+
+<dialog id="leave" aria-labelledby="leave-title" aria-describedby="leave-text">
+  <h2 id="leave-title">You are leaving GoMetaWipe</h2>
+  <p id="leave-text"></p>
+  <div class="actions">
+    <a class="button" id="map-link" target="_blank" rel="noopener noreferrer">Open Google Maps</a>
+    <button type="button" class="quiet" id="stay">Cancel</button>
+  </div>
+</dialog>
+
+<footer>
+  <a href="https://github.com/bradsec/gometawipe" rel="noopener">GitHub</a>
+  <a href="https://ko-fi.com/bradsec" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
+  <a data-version href="https://github.com/bradsec/gometawipe/@NOTES@" title="Build @BUILD@" aria-label="Version @VERSION@" rel="noopener">@VERSION@</a>
+</footer>
+<article id="paper"></article>
+<div class="curtain" id="curtain" hidden>Drop files to inspect them</div>
+</body>
+</html>

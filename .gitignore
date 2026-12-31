@@ -1,0 +1,29 @@
+/gometawipe
+/gometawipe.exe
+*.test
+*.out
+/testdata/fuzz/
+
+# Local test images can hold private metadata
+/testimages/
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[wW][eE][bB][pP]
+*.[gG][iI][fF]
+*.[sS][vV][gG]
+*.[hH][eE][iI][cC]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[aA][vV][iI][fF]
+
+# Site images are exceptions to the image rules above
+!/web/*.svg
+!/web/icons/*
+!/web/gen/seals.jpg
+
+# Web app build and test output
+/web/dist/
+/web/test/node_modules/
+/web/test/test-results/
+/PROGRESS.md

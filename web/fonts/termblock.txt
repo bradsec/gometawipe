@@ -1,0 +1,8 @@
+TermBlock
+
+A single-color font. Its capitals, digits, exclamation mark and double quote
+follow Aardvark, a TheDraw font from the BBS and ANSI art scene. The other
+characters were drawn for this font.
+
+TheDraw fonts were distributed as freeware. The original font file names no
+author and has no separate licence text.
